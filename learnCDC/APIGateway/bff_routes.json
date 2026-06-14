@@ -1,0 +1,16 @@
+{
+  "bffs": {
+    "web": {
+      "default_upstream": "http://localhost:8001",
+      "routes": [
+        {
+          "prefix": "/api/v1",
+          "service": "backend-service",
+          "upstream": "http://localhost:8001",
+          "rate_limit_per_minute": 120,
+          "cache_enabled": false
+        }
+      ]
+    }
+  }
+}

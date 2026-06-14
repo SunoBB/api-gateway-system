@@ -1,0 +1,18 @@
+{
+  "name": "scholarship-postgres-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "user",
+    "database.password": "password",
+    "database.dbname": "scholarship_db",
+    "database.server.name": "dbserver1",
+    "table.include.list": "public.scholarships,public.users,public.notifications",
+    "plugin.name": "pgoutput",
+    "slot.name": "debezium_slot",
+    "publication.name": "debezium_publication",
+    "publication.autocreate.mode": "filtered",
+    "tombstones.on.delete": "false"
+  }
+}

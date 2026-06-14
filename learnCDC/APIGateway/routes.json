@@ -1,0 +1,18 @@
+{
+  "routes": [
+    {
+      "prefix": "/api/v1/auth",
+      "service": "auth-service",
+      "upstream": "http://localhost:8001",
+      "rate_limit_per_minute": 120,
+      "cache_enabled": false
+    },
+    {
+      "prefix": "/api/v1/users",
+      "service": "users-service",
+      "upstream": "http://localhost:8001",
+      "rate_limit_per_minute": 120,
+      "cache_enabled": false
+    }
+  ]
+}

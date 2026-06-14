@@ -1,0 +1,78 @@
+version: "3.9"
+
+services:
+  keycloak-db:
+    image: postgres:16
+    container_name: keycloak-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - keycloak_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.5.1
+    container_name: keycloak
+    command: start
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    env_file:
+      - ./Keycloak/.env
+    environment:
+      KC_DB: postgres
+      KC_DB_URL_HOST: ${KEYCLOAK_DB_HOST}
+      KC_DB_URL_PORT: ${KEYCLOAK_DB_PORT}
+      KC_DB_URL_DATABASE: ${POSTGRES_DB}
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  apigateway:
+    build: ./APIGateway
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./APIGateway/.env
+    environment:
+      BACKEND_BASE_URL: "http://host.docker.internal:8001"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15
+    container_name: cdc_postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-dreamchaserhub}
+      POSTGRES_USER: ${DB_USER:-dreamchaserhub}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dreamchaserhub}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/schemas:/docker-entrypoint-initdb.d/schemas:ro
+      - ./db/init/01-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-dreamchaserhub} -d ${DB_NAME:-dreamchaserhub}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  keycloak_pgdata:
+    name: keycloak_pgdata
+  postgres_data:
+    name: postgres_data

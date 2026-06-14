@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  apigateway:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      BACKEND_BASE_URL: "http://host.docker.internal:8001"
+      GATEWAY_ROUTES_PATH: "routes.json"
+      GATEWAY_REQUIRE_AUTH: "false"
+      GATEWAY_RATE_LIMIT_PER_MINUTE: "120"
+      GATEWAY_CACHE_ENABLED: "false"
+      GATEWAY_RETRY_ENABLED: "true"
+      GATEWAY_CB_ENABLED: "true"

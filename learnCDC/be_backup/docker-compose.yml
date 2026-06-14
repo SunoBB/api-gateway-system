@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: cdc_postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-dreamchaserhub}
+      POSTGRES_USER: ${DB_USER:-dreamchaserhub}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dreamchaserhub}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../db/schemas:/docker-entrypoint-initdb.d/schemas:ro
+      - ../db/init/01-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-dreamchaserhub} -d ${DB_NAME:-dreamchaserhub}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
