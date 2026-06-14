@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  gateway:
+    build: .
+    container_name: api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=false
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - SERVICE_AUTH_URL=${SERVICE_AUTH_URL:-http://localhost:8001}
+      - SERVICE_USERS_URL=${SERVICE_USERS_URL:-http://localhost:8002}
+      - SERVICE_PRODUCTS_URL=${SERVICE_PRODUCTS_URL:-http://localhost:8003}
+      - SERVICE_ORDERS_URL=${SERVICE_ORDERS_URL:-http://localhost:8004}
+    restart: unless-stopped
+    networks:
+      - gateway-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  gateway-network:
+    driver: bridge

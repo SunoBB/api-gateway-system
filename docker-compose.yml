@@ -1,0 +1,76 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: microservices
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - microservices
+
+  gateway:
+    build: ./gateway
+    container_name: gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - SECRET_KEY=your-secret-key-change-in-production
+      - RATE_LIMIT_ENABLED=true
+      - RATE_LIMIT_REQUESTS=100
+    depends_on:
+      - auth
+      - users
+      - cron
+    networks:
+      - microservices
+    restart: unless-stopped
+
+  auth:
+    build: ./auth-service
+    container_name: auth_service
+    ports:
+      - "8001:8000"
+    environment:
+      - DATABASE_URL=postgresql://admin:admin123@db:5432/microservices
+      - SECRET_KEY=your-secret-key-change-in-production
+    depends_on:
+      - db
+    networks:
+      - microservices
+    restart: unless-stopped
+
+  users:
+    build: ./user-service
+    container_name: user_service
+    ports:
+      - "8002:8000"
+    environment:
+      - DATABASE_URL=postgresql://admin:admin123@db:5432/microservices
+    depends_on:
+      - db
+    networks:
+      - microservices
+    restart: unless-stopped
+
+  cron:
+    build: ./cron-service
+    container_name: cron_service
+    ports:
+      - "8003:8000"
+    networks:
+      - microservices
+    restart: unless-stopped
+
+networks:
+  microservices:
+    driver: bridge
+
+volumes:
+  postgres_data:
